@@ -142,12 +142,61 @@ left join sales.staffs m on s.manager_id = m.staff_id
 
 -- Q15
 -- Create a view called vw_bike_catalog that shows product_name, brand_name, category_name, model_year, and list_price. Then query it to show only products priced over $2,000, sorted by price descending.
+-- 1. Create the view
+CREATE OR ALTER VIEW vw_bike_catalog AS
+SELECT 
+    p.product_name,
+    b.brand_name,
+    c.category_name,
+    p.model_year,
+    p.list_price
+FROM 
+    production.products p
+INNER JOIN 
+    production.brands b ON p.brand_id = b.brand_id
+INNER JOIN 
+    production.categories c ON p.category_id = c.category_id;
+GO
+
+-- 2. Query the view
+SELECT * 
+FROM vw_bike_catalog
+WHERE list_price > 2000
+ORDER BY list_price DESC;
 
 
 
 
 -- Q16
 -- BONUS: Create a view called vw_customer_orders showing: customer full name, order_id, order_date, store_name, and order_status. Then query it to show only orders where the customer city is "New York", sorted by order_date.
+-- 1. Create the view
+CREATE OR ALTER VIEW vw_customer_orders AS
+SELECT 
+    CONCAT(c.first_name, ' ', c.last_name) AS customer_full_name,
+    o.order_id,
+    o.order_date,
+    s.store_name,
+    o.order_status,
+    c.city -- Included to allow filtering by city in the query below
+FROM 
+    sales.orders o
+INNER JOIN 
+    sales.customers c ON o.customer_id = c.customer_id
+INNER JOIN 
+    sales.stores s ON o.store_id = s.store_id;
+GO
+
+-- 2. Query the view
+SELECT 
+    customer_full_name,
+    order_id,
+    order_date,
+    store_name,
+    order_status
+FROM vw_customer_orders
+WHERE city = 'New York'
+ORDER BY order_date ASC;
+
 
 
 
